@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao.ui.inicio
+package com.mrskillfull.sxgestao.ui.inicio
 
 import android.app.DatePickerDialog
 import androidx.compose.foundation.Image
@@ -18,19 +18,19 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import com.seuxico.sxgestao.ui.theme.SXGestaoTheme
+import com.mrskillfull.sxgestao.ui.theme.SXGestaoTheme
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.seuxico.sxgestao.R
-import com.seuxico.sxgestao.data.repository.*
-import com.seuxico.sxgestao.model.*
-import com.seuxico.sxgestao.ui.atendimentos.formatoData
-import com.seuxico.sxgestao.ui.atendimentos.rotulo
-import com.seuxico.sxgestao.ui.components.*
+import com.mrskillfull.sxgestao.R
+import com.mrskillfull.sxgestao.data.repository.*
+import com.mrskillfull.sxgestao.model.*
+import com.mrskillfull.sxgestao.ui.atendimentos.formatoData
+import com.mrskillfull.sxgestao.ui.atendimentos.rotulo
+import com.mrskillfull.sxgestao.ui.components.*
 import java.time.LocalDate
 
 @Composable
@@ -224,7 +224,9 @@ fun InicioScreen(
                 }
             }
 
-            if (state.barbeiros.isEmpty()) {
+            val comissionados = state.barbeiros.filterNot { it.proprietario }
+
+            if (comissionados.isEmpty()) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -238,7 +240,7 @@ fun InicioScreen(
                 }
             }
 
-            state.barbeiros.forEach { barbeiro ->
+            comissionados.forEach { barbeiro ->
                 val confirmacao = state.confirmacoes.find {
                     it.barbeiroId == barbeiro.id && it.semanaInicioLocal == state.semana.toEpochDay()
                 }
