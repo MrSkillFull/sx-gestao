@@ -1,10 +1,10 @@
-package com.seuxico.sxgestao.model
+package com.mrskillfull.sxgestao.model
 
 enum class TemaAplicativo {
-    LARANJA, PRETO;
+    SISTEMA, LARANJA, PRETO;
 
     companion object {
         fun doValorSalvo(valor: String?): TemaAplicativo =
-            entries.firstOrNull { it.name == valor } ?: LARANJA
+            entries.firstOrNull { it.name == valor } ?: SISTEMA
     }
 }

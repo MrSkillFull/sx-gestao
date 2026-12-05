@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao
+package com.mrskillfull.sxgestao
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsSelected
@@ -9,8 +9,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.seuxico.sxgestao.data.repository.TemaRepository
-import com.seuxico.sxgestao.model.TemaAplicativo
+import com.mrskillfull.sxgestao.data.repository.TemaRepository
+import com.mrskillfull.sxgestao.model.TemaAplicativo
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -22,12 +22,13 @@ class TemaTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun trocaOsDoisTemasEMantemEscolhaAoRecriar() {
+    fun trocaOsTemasEMantemEscolhaAoRecriar() {
         val repository = TemaRepository(compose.activity)
         val original = repository.tema.value
         try {
             compose.onNode(isSelectable() and hasText("Configurações")).performClick()
             listOf(
+                "Tema do sistema (padrão do aparelho)" to TemaAplicativo.SISTEMA,
                 "Preto e laranja" to TemaAplicativo.PRETO,
                 "Laranja e preto" to TemaAplicativo.LARANJA,
             ).forEach { (titulo, esperado) ->
@@ -44,14 +45,14 @@ class TemaTest {
     }
 
     @Test
-    fun preferenciaAusenteOuDesconhecidaUsaLaranja() {
+    fun preferenciaAusenteOuDesconhecidaUsaSistema() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val prefs = context.getSharedPreferences("tema_teste", Context.MODE_PRIVATE)
         try {
             prefs.edit().clear().commit()
-            assertEquals(TemaAplicativo.LARANJA, TemaRepository(prefs).tema.value)
+            assertEquals(TemaAplicativo.SISTEMA, TemaRepository(prefs).tema.value)
             prefs.edit().putString("tema", "desconhecido").commit()
-            assertEquals(TemaAplicativo.LARANJA, TemaRepository(prefs).tema.value)
+            assertEquals(TemaAplicativo.SISTEMA, TemaRepository(prefs).tema.value)
         } finally {
             prefs.edit().clear().commit()
         }

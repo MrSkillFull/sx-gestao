@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao.ui.configuracoes
+package com.mrskillfull.sxgestao.ui.configuracoes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,7 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.seuxico.sxgestao.model.TemaAplicativo
+import com.mrskillfull.sxgestao.model.TemaAplicativo
 
 @Composable
 internal fun SeletorTema(tema: TemaAplicativo, selecionar: (TemaAplicativo) -> Unit) {
@@ -35,6 +35,7 @@ internal fun SeletorTema(tema: TemaAplicativo, selecionar: (TemaAplicativo) -> U
             )
             Column(Modifier.selectableGroup()) {
                 listOf(
+                    TemaAplicativo.SISTEMA to "Tema do sistema (padrão do aparelho)",
                     TemaAplicativo.PRETO to "Preto e laranja",
                     TemaAplicativo.LARANJA to "Laranja e preto",
                 ).forEach { (opcao, titulo) ->

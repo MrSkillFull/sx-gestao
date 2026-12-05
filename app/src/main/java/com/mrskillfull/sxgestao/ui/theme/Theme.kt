@@ -1,12 +1,13 @@
-﻿package com.seuxico.sxgestao.ui.theme
+﻿package com.mrskillfull.sxgestao.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
-import com.seuxico.sxgestao.model.TemaAplicativo
+import com.mrskillfull.sxgestao.model.TemaAplicativo
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
@@ -58,9 +59,14 @@ private val AppShapes = Shapes(
 
 @Composable
 fun SXGestaoTheme(
-    tema: TemaAplicativo = TemaAplicativo.LARANJA,
+    tema: TemaAplicativo = TemaAplicativo.SISTEMA,
     content: @Composable () -> Unit,
 ) {
-    val colors = if (tema == TemaAplicativo.PRETO) DarkColors else BrandColors
+    val ehEscuro = when (tema) {
+        TemaAplicativo.PRETO -> true
+        TemaAplicativo.LARANJA -> false
+        TemaAplicativo.SISTEMA -> isSystemInDarkTheme()
+    }
+    val colors = if (ehEscuro) DarkColors else BrandColors
     MaterialTheme(colorScheme = colors, typography = Typography, shapes = AppShapes, content = content)
 }

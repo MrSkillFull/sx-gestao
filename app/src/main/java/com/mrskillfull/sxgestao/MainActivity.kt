@@ -1,4 +1,4 @@
-﻿package com.seuxico.sxgestao
+﻿package com.mrskillfull.sxgestao
 
 import android.content.Intent
 import android.net.Uri
@@ -22,12 +22,12 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.seuxico.sxgestao.model.TemaAplicativo
-import com.seuxico.sxgestao.ui.components.AtualizacaoViewModel
-import com.seuxico.sxgestao.ui.components.DialogoAtualizacao
-import com.seuxico.sxgestao.ui.configuracoes.TemaViewModel
-import com.seuxico.sxgestao.ui.navigation.SXGestaoApp
-import com.seuxico.sxgestao.ui.theme.SXGestaoTheme
+import com.mrskillfull.sxgestao.model.TemaAplicativo
+import com.mrskillfull.sxgestao.ui.components.AtualizacaoViewModel
+import com.mrskillfull.sxgestao.ui.components.DialogoAtualizacao
+import com.mrskillfull.sxgestao.ui.configuracoes.TemaViewModel
+import com.mrskillfull.sxgestao.ui.navigation.SXGestaoApp
+import com.mrskillfull.sxgestao.ui.theme.SXGestaoTheme
 import java.io.File
 
 class MainActivity : ComponentActivity() {
@@ -47,8 +47,13 @@ class MainActivity : ComponentActivity() {
                 val snackbarHostState = remember { SnackbarHostState() }
                 val surface = MaterialTheme.colorScheme.surface.toArgb()
                 val background = MaterialTheme.colorScheme.background.toArgb()
+                val sistemaEscuro = androidx.compose.foundation.isSystemInDarkTheme()
                 SideEffect {
-                    val escuro = tema == TemaAplicativo.PRETO
+                    val escuro = when (tema) {
+                        TemaAplicativo.PRETO -> true
+                        TemaAplicativo.LARANJA -> false
+                        TemaAplicativo.SISTEMA -> sistemaEscuro
+                    }
                     enableEdgeToEdge(
                         statusBarStyle = if (escuro) SystemBarStyle.dark(Color.TRANSPARENT)
                             else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
