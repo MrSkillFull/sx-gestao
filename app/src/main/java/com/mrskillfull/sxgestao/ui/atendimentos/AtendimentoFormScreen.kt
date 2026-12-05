@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao.ui.atendimentos
+package com.mrskillfull.sxgestao.ui.atendimentos
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
@@ -22,10 +22,10 @@ import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.seuxico.sxgestao.R
-import com.seuxico.sxgestao.data.repository.FormaPagamento
-import com.seuxico.sxgestao.model.*
-import com.seuxico.sxgestao.ui.components.*
+import com.mrskillfull.sxgestao.R
+import com.mrskillfull.sxgestao.data.repository.FormaPagamento
+import com.mrskillfull.sxgestao.model.*
+import com.mrskillfull.sxgestao.ui.components.*
 import java.time.*
 
 fun FormaPagamento.rotulo() = when (this) {
@@ -141,7 +141,7 @@ fun AtendimentoFormScreen(
                             value = form.data,
                             onValueChange = { vm.alterar(form.copy(data = it, offset = null)) },
                             label = { Text("Data efetiva") },
-                            supportingText = { Text(erros["data"] ?: "dd/mm/aaaa") },
+                            supportingText = { Text(erros["data"] ?: "Formato: dd/mm/aaaa") },
                             isError = erros.containsKey("data"),
                             enabled = !state.gravando,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
@@ -178,7 +178,7 @@ fun AtendimentoFormScreen(
                             value = form.hora,
                             onValueChange = { vm.alterar(form.copy(hora = it, offset = null)) },
                             label = { Text("Hora efetiva") },
-                            supportingText = { Text(erros["hora"] ?: "hh:mm") },
+                            supportingText = { Text(erros["hora"] ?: "Formato: hh:mm") },
                             isError = erros.containsKey("hora"),
                             enabled = !state.gravando,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),

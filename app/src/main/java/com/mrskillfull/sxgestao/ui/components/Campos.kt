@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao.ui.components
+package com.mrskillfull.sxgestao.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -10,14 +10,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import com.seuxico.sxgestao.R
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.seuxico.sxgestao.model.*
+import com.mrskillfull.sxgestao.R
+import com.mrskillfull.sxgestao.model.*
 
 @Composable
 fun Erro(texto: String?) { if (texto != null) Text(texto, color = MaterialTheme.colorScheme.error,
