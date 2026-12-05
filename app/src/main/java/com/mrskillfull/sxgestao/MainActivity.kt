@@ -42,8 +42,9 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val tema by vm.tema.collectAsStateWithLifecycle()
+            val escalaFonte by vm.escalaFonte.collectAsStateWithLifecycle()
             val estadoAtualizacao by atualizacaoVm.estado.collectAsStateWithLifecycle()
-            SXGestaoTheme(tema = tema) {
+            SXGestaoTheme(tema = tema, escalaFonte = escalaFonte) {
                 val snackbarHostState = remember { SnackbarHostState() }
                 val surface = MaterialTheme.colorScheme.surface.toArgb()
                 val background = MaterialTheme.colorScheme.background.toArgb()
@@ -63,7 +64,12 @@ class MainActivity : ComponentActivity() {
                     window.setBackgroundDrawableResource(android.R.color.transparent)
                     window.decorView.setBackgroundColor(background)
                 }
-                SXGestaoApp(tema = tema, selecionarTema = vm::selecionar)
+                SXGestaoApp(
+                    tema = tema,
+                    selecionarTema = vm::selecionar,
+                    escalaFonte = escalaFonte,
+                    selecionarEscalaFonte = vm::selecionarEscalaFonte,
+                )
                 LaunchedEffect(estadoAtualizacao) {
                     if (estadoAtualizacao == AtualizacaoViewModel.EstadoAtualizacao.Nenhuma &&
                         atualizacaoVm.verificacaoConcluidaSemAtualizacao

@@ -7,9 +7,13 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
-import com.mrskillfull.sxgestao.model.TemaAplicativo
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
+import com.mrskillfull.sxgestao.model.EscalaFonte
+import com.mrskillfull.sxgestao.model.TemaAplicativo
 
 private val BrandColors = lightColorScheme(
     primary = Orange, onPrimary = OnOrange,
@@ -60,6 +64,7 @@ private val AppShapes = Shapes(
 @Composable
 fun SXGestaoTheme(
     tema: TemaAplicativo = TemaAplicativo.SISTEMA,
+    escalaFonte: EscalaFonte = EscalaFonte.PADRAO,
     content: @Composable () -> Unit,
 ) {
     val ehEscuro = when (tema) {
@@ -68,5 +73,12 @@ fun SXGestaoTheme(
         TemaAplicativo.SISTEMA -> isSystemInDarkTheme()
     }
     val colors = if (ehEscuro) DarkColors else BrandColors
-    MaterialTheme(colorScheme = colors, typography = Typography, shapes = AppShapes, content = content)
+    val densidadeAtual = LocalDensity.current
+    val densidadeComEscala = Density(
+        density = densidadeAtual.density,
+        fontScale = densidadeAtual.fontScale * escalaFonte.fator
+    )
+    CompositionLocalProvider(LocalDensity provides densidadeComEscala) {
+        MaterialTheme(colorScheme = colors, typography = Typography, shapes = AppShapes, content = content)
+    }
 }

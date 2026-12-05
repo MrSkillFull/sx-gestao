@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao.ui.configuracoes
+package com.mrskillfull.sxgestao.ui.configuracoes
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,15 +17,18 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.seuxico.sxgestao.R
-import com.seuxico.sxgestao.model.TemaAplicativo
-import com.seuxico.sxgestao.ui.components.*
+import com.mrskillfull.sxgestao.R
+import com.mrskillfull.sxgestao.model.EscalaFonte
+import com.mrskillfull.sxgestao.model.TemaAplicativo
+import com.mrskillfull.sxgestao.ui.components.*
 
 @Composable
 fun ConfiguracoesScreen(
     fornecido: ConfiguracoesViewModel? = null,
-    tema: TemaAplicativo = TemaAplicativo.LARANJA,
+    tema: TemaAplicativo = TemaAplicativo.SISTEMA,
     selecionarTema: (TemaAplicativo) -> Unit = {},
+    escalaFonte: EscalaFonte = EscalaFonte.PADRAO,
+    selecionarEscalaFonte: (EscalaFonte) -> Unit = {},
 ) {
     val context = LocalContext.current.applicationContext
     val vm: ConfiguracoesViewModel = fornecido ?: gestaoViewModel { ConfiguracoesViewModel(it, context) }
@@ -46,6 +49,8 @@ fun ConfiguracoesScreen(
         )
 
         SeletorTema(tema = tema, selecionar = selecionarTema)
+
+        SeletorFonte(escala = escalaFonte, selecionar = selecionarEscalaFonte)
 
         Card(
             modifier = Modifier.fillMaxWidth(),

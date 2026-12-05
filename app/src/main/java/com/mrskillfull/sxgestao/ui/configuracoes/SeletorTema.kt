@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.mrskillfull.sxgestao.model.EscalaFonte
 import com.mrskillfull.sxgestao.model.TemaAplicativo
 
 @Composable
@@ -54,6 +55,43 @@ internal fun SeletorTema(tema: TemaAplicativo, selecionar: (TemaAplicativo) -> U
                     ) {
                         RadioButton(selected = tema == opcao, onClick = null)
                         Text(titulo, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SeletorFonte(escala: EscalaFonte, selecionar: (EscalaFonte) -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Tamanho do texto", style = MaterialTheme.typography.titleLarge)
+            Text(
+                "Ajuste o tamanho da fonte para melhorar a leitura na interface.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Column(Modifier.selectableGroup()) {
+                EscalaFonte.entries.forEach { opcao ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .sizeIn(minHeight = 56.dp)
+                            .selectable(
+                                selected = escala == opcao,
+                                onClick = { selecionar(opcao) },
+                                role = Role.RadioButton,
+                            )
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        RadioButton(selected = escala == opcao, onClick = null)
+                        Text(opcao.rotulo, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }
