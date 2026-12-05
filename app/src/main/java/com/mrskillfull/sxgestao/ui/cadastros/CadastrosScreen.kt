@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao.ui.cadastros
+package com.mrskillfull.sxgestao.ui.cadastros
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
@@ -26,11 +26,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.seuxico.sxgestao.R
-import com.seuxico.sxgestao.model.*
-import com.seuxico.sxgestao.ui.components.*
+import com.mrskillfull.sxgestao.R
+import com.mrskillfull.sxgestao.model.*
+import com.mrskillfull.sxgestao.ui.components.*
 import kotlinx.coroutines.launch
 
 @Composable
@@ -349,10 +348,17 @@ fun CadastrosScreen(vm: CadastrosViewModel = gestaoViewModel { CadastrosViewMode
                         OutlinedTextField(
                             value = form.nome,
                             onValueChange = { vm.alterar(form.copy(nome = it, erroNome = null)) },
-                            label = { Text("Nome do cadastro") },
+                            label = { Text(if (form.barbeiro) "Nome do barbeiro" else "Nome do serviço") },
+                            placeholder = { Text(if (form.barbeiro) "Ex: João Silva" else "Ex: Corte de Cabelo") },
                             enabled = !state.gravando,
                             isError = form.erroNome != null,
-                            supportingText = { form.erroNome?.let { Text(it) } },
+                            supportingText = {
+                                Text(
+                                    form.erroNome
+                                        ?: if (form.barbeiro) "Informe o nome completo do profissional."
+                                        else "Informe o nome do serviço prestado."
+                                )
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .focusRequester(nomeFocus),
