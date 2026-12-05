@@ -1,9 +1,10 @@
-package com.seuxico.sxgestao.ui.components
+package com.mrskillfull.sxgestao.ui.components
 
+import android.os.Environment
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.seuxico.sxgestao.data.repository.AtualizacaoRepository
-import com.seuxico.sxgestao.data.repository.InfoAtualizacao
+import com.mrskillfull.sxgestao.data.repository.AtualizacaoRepository
+import com.mrskillfull.sxgestao.data.repository.InfoAtualizacao
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,15 +41,41 @@ class AtualizacaoViewModel(
         }
     }
 
-    fun confirmarDownload(cacheDir: File) = baixar(cacheDir)
-    fun tentarNovamente(cacheDir: File) = baixar(cacheDir)
+    fun confirmarDownload(cacheDir: File) = baixar(cacheDir, forcar = false)
+    fun tentarNovamente(cacheDir: File) = baixar(cacheDir, forcar = true)
     fun dispensar() { _estado.value = EstadoAtualizacao.Nenhuma }
 
-    private fun baixar(cacheDir: File) {
+    private fun baixar(cacheDir: File, forcar: Boolean) {
         val info = infoAtualizacao ?: return
         viewModelScope.launch {
             try {
-                val destino = File(cacheDir, "SXGestao-update.apk")
+                val downloadsDir = runCatching {
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                }.getOrNull()
+
+                val candidatoPublico = downloadsDir?.let { File(it, info.nomeArquivo) }
+                val candidatoCache = File(cacheDir, info.nomeArquivo)
+                val candidatoUpdate = File(cacheDir, "SXGestao-update.apk")
+
+                val arquivoExistente = when {
+                    candidatoCache.exists() && candidatoCache.length() > 0 -> candidatoCache
+                    candidatoPublico != null && candidatoPublico.exists() && candidatoPublico.length() > 0 -> candidatoPublico
+                    candidatoUpdate.exists() && candidatoUpdate.length() > 0 -> candidatoUpdate
+                    else -> null
+                }
+
+                if (!forcar && arquivoExistente != null) {
+                    _estado.value = EstadoAtualizacao.Instalando(arquivoExistente)
+                    return@launch
+                }
+
+                if (forcar) {
+                    candidatoCache.delete()
+                    candidatoPublico?.delete()
+                    candidatoUpdate.delete()
+                }
+
+                val destino = File(cacheDir, info.nomeArquivo)
                 val arquivo = repository.baixarApk(info.urlDownload, destino) { baixado, total ->
                     val progresso = if (total > 0) (baixado.toFloat() / total).coerceIn(0f, 1f) else -1f
                     _estado.value = EstadoAtualizacao.Baixando(progresso)
