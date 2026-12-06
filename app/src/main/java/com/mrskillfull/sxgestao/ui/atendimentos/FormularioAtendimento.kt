@@ -1,8 +1,8 @@
-package com.seuxico.sxgestao.ui.atendimentos
+package com.mrskillfull.sxgestao.ui.atendimentos
 
-import com.seuxico.sxgestao.data.local.*
-import com.seuxico.sxgestao.data.repository.*
-import com.seuxico.sxgestao.model.*
+import com.mrskillfull.sxgestao.data.local.*
+import com.mrskillfull.sxgestao.data.repository.*
+import com.mrskillfull.sxgestao.model.*
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle

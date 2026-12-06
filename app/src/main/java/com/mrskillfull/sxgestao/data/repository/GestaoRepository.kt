@@ -1,8 +1,8 @@
-﻿package com.seuxico.sxgestao.data.repository
+﻿package com.mrskillfull.sxgestao.data.repository
 
 import androidx.room.withTransaction
-import com.seuxico.sxgestao.data.local.*
-import com.seuxico.sxgestao.model.*
+import com.mrskillfull.sxgestao.data.local.*
+import com.mrskillfull.sxgestao.model.*
 import java.time.*
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableStateFlow

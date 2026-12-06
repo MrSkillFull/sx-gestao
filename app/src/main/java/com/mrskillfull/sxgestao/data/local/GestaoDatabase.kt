@@ -1,4 +1,4 @@
-﻿package com.seuxico.sxgestao.data.local
+﻿package com.mrskillfull.sxgestao.data.local
 
 import android.content.Context
 import androidx.room.*

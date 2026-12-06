@@ -1,7 +1,7 @@
-package com.seuxico.sxgestao.data.repository
+package com.mrskillfull.sxgestao.data.repository
 
-import com.seuxico.sxgestao.data.local.*
-import com.seuxico.sxgestao.model.*
+import com.mrskillfull.sxgestao.data.local.*
+import com.mrskillfull.sxgestao.model.*
 import java.security.MessageDigest
 import java.time.*
 import org.json.*

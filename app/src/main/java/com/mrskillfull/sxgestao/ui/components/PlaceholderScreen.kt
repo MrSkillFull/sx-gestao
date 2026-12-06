@@ -1,4 +1,4 @@
-﻿package com.seuxico.sxgestao.ui.components
+﻿package com.mrskillfull.sxgestao.ui.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.seuxico.sxgestao.R
+import com.mrskillfull.sxgestao.R
 
 @Composable
 fun PlaceholderScreen(@StringRes title: Int, @StringRes description: Int) {

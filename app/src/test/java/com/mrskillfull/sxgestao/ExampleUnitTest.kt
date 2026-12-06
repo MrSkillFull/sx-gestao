@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao
+package com.mrskillfull.sxgestao
 
 import org.junit.Test
 

@@ -1,7 +1,7 @@
-package com.seuxico.sxgestao
+package com.mrskillfull.sxgestao
 
-import com.seuxico.sxgestao.data.local.*
-import com.seuxico.sxgestao.ui.inicio.*
+import com.mrskillfull.sxgestao.data.local.*
+import com.mrskillfull.sxgestao.ui.inicio.*
 import org.junit.Assert.*
 import org.junit.Test
 

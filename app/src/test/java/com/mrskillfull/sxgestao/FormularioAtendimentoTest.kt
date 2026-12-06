@@ -1,7 +1,7 @@
-package com.seuxico.sxgestao
+package com.mrskillfull.sxgestao
 
-import com.seuxico.sxgestao.data.local.*
-import com.seuxico.sxgestao.ui.atendimentos.*
+import com.mrskillfull.sxgestao.data.local.*
+import com.mrskillfull.sxgestao.ui.atendimentos.*
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -30,7 +30,7 @@ class FormularioAtendimentoTest {
     }
     @Test fun correcaoPreservaPrecoETaxaHistoricosERevalidaNovaAssociacao() {
         val item = ItemAtendimento(novoId(), novoId(), s.id, 3000, 500)
-        val tempo = com.seuxico.sxgestao.model.CalendarioFinanceiro.resolver(java.time.LocalDateTime.parse("2024-01-03T12:00:00"), java.time.ZoneOffset.UTC)
+        val tempo = com.mrskillfull.sxgestao.model.CalendarioFinanceiro.resolver(java.time.LocalDateTime.parse("2024-01-03T12:00:00"), java.time.ZoneOffset.UTC)
         val a = AtendimentoCompleto(Atendimento(item.atendimentoId, b.id, tempo.instanteMs, tempo.fusoId, tempo.offsetSegundos, tempo.dia, tempo.semana, 5000),
             listOf(item), listOf(Pagamento(novoId(), item.atendimentoId, "PIX", 2500)))
         val f = a.formulario()

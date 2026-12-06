@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao.ui.atendimentos
+package com.mrskillfull.sxgestao.ui.atendimentos
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -12,10 +12,10 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.seuxico.sxgestao.R
-import com.seuxico.sxgestao.data.repository.FormaPagamento
-import com.seuxico.sxgestao.model.*
-import com.seuxico.sxgestao.ui.components.*
+import com.mrskillfull.sxgestao.R
+import com.mrskillfull.sxgestao.data.repository.FormaPagamento
+import com.mrskillfull.sxgestao.model.*
+import com.mrskillfull.sxgestao.ui.components.*
 
 @Composable
 fun AtendimentoDetalheScreen(

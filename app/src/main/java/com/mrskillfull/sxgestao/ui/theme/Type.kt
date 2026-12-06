@@ -1,4 +1,4 @@
-﻿package com.seuxico.sxgestao.ui.theme
+﻿package com.mrskillfull.sxgestao.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle

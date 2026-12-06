@@ -1,10 +1,10 @@
-package com.seuxico.sxgestao.ui.atendimentos
+package com.mrskillfull.sxgestao.ui.atendimentos
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.seuxico.sxgestao.data.local.*
-import com.seuxico.sxgestao.data.repository.GestaoRepository
-import com.seuxico.sxgestao.data.repository.ParSemana
+import com.mrskillfull.sxgestao.data.local.*
+import com.mrskillfull.sxgestao.data.repository.GestaoRepository
+import com.mrskillfull.sxgestao.data.repository.ParSemana
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*

@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao.ui.components
+package com.mrskillfull.sxgestao.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -6,8 +6,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.seuxico.sxgestao.data.local.GestaoDatabase
-import com.seuxico.sxgestao.data.repository.GestaoRepository
+import com.mrskillfull.sxgestao.data.local.GestaoDatabase
+import com.mrskillfull.sxgestao.data.repository.GestaoRepository
 
 val LocalGestaoRepository = staticCompositionLocalOf<GestaoRepository?> { null }
 

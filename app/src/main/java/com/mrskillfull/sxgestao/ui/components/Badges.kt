@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao.ui.components
+package com.mrskillfull.sxgestao.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,7 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.seuxico.sxgestao.ui.theme.*
+import com.mrskillfull.sxgestao.ui.theme.*
 
 enum class StatusTipo {
     SUCESSO,

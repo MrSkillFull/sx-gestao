@@ -1,11 +1,11 @@
-package com.seuxico.sxgestao.ui.atendimentos
+package com.mrskillfull.sxgestao.ui.atendimentos
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
-import com.seuxico.sxgestao.data.local.Barbeiro
-import com.seuxico.sxgestao.data.repository.ParSemana
+import com.mrskillfull.sxgestao.data.local.Barbeiro
+import com.mrskillfull.sxgestao.data.repository.ParSemana
 import java.time.LocalDate
 
 @Composable

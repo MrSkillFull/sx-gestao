@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao.data.repository
+package com.mrskillfull.sxgestao.data.repository
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

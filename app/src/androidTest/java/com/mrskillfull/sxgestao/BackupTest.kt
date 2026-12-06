@@ -1,9 +1,9 @@
-package com.seuxico.sxgestao
+package com.mrskillfull.sxgestao
 
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
-import com.seuxico.sxgestao.data.local.*
-import com.seuxico.sxgestao.data.repository.*
+import com.mrskillfull.sxgestao.data.local.*
+import com.mrskillfull.sxgestao.data.repository.*
 import java.time.*
 import java.security.MessageDigest
 import java.util.concurrent.CountDownLatch

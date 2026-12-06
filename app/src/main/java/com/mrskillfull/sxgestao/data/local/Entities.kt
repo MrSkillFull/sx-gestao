@@ -1,4 +1,4 @@
-﻿package com.seuxico.sxgestao.data.local
+﻿package com.mrskillfull.sxgestao.data.local
 
 import androidx.room.*
 import java.util.UUID

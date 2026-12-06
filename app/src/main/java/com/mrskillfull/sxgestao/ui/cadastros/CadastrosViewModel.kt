@@ -1,10 +1,10 @@
-package com.seuxico.sxgestao.ui.cadastros
+package com.mrskillfull.sxgestao.ui.cadastros
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.seuxico.sxgestao.data.local.*
-import com.seuxico.sxgestao.data.repository.GestaoRepository
-import com.seuxico.sxgestao.model.*
+import com.mrskillfull.sxgestao.data.local.*
+import com.mrskillfull.sxgestao.data.repository.GestaoRepository
+import com.mrskillfull.sxgestao.model.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch

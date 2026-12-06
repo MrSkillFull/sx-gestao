@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao.model
+package com.mrskillfull.sxgestao.model
 
 import java.math.BigDecimal
 import java.text.NumberFormat

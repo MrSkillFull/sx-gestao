@@ -1,9 +1,9 @@
-package com.seuxico.sxgestao.ui.atendimentos
+package com.mrskillfull.sxgestao.ui.atendimentos
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.seuxico.sxgestao.data.local.*
-import com.seuxico.sxgestao.data.repository.*
+import com.mrskillfull.sxgestao.data.local.*
+import com.mrskillfull.sxgestao.data.repository.*
 import java.time.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.*
@@ -45,7 +45,7 @@ class AtendimentoViewModel(private val repo: GestaoRepository, private val id: S
         ?: state.value.servicos.find { it.id == item.servicoId }?.precoCentavos
     fun bloqueios(): List<ParSemana> {
         val atual = state.value
-        val destino = avaliar().local?.let { ParSemana(atual.form.barbeiroId, com.seuxico.sxgestao.model.CalendarioFinanceiro.semana(it.toLocalDate())) }
+        val destino = avaliar().local?.let { ParSemana(atual.form.barbeiroId, com.mrskillfull.sxgestao.model.CalendarioFinanceiro.semana(it.toLocalDate())) }
         val origem = atual.original?.atendimento?.let { ParSemana(it.barbeiroId, it.semanaInicioLocal) }
         return listOfNotNull(origem, destino).distinct().filter { par -> atual.confirmacoes.any { it.barbeiroId == par.barbeiroId && it.semanaInicioLocal == par.semana } }
     }
@@ -65,7 +65,7 @@ class AtendimentoViewModel(private val repo: GestaoRepository, private val id: S
         mutable.update { it.copy(gravando = true) }
         viewModelScope.launch {
             try {
-                val itens = form.itens.map { ItemEntrada(it.servicoId, com.seuxico.sxgestao.model.centavos(it.desconto), it.id) }
+                val itens = form.itens.map { ItemEntrada(it.servicoId, com.mrskillfull.sxgestao.model.centavos(it.desconto), it.id) }
                 val original = state.value.original
                 if (original == null) repo.registrar(form.barbeiroId, requireNotNull(avaliacao.local), itens,
                     avaliacao.pagamentos, ZoneId.of(form.fuso), avaliacao.offset)

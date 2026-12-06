@@ -5,13 +5,13 @@ plugins {
 }
 
 android {
-    namespace = "com.seuxico.sxgestao"
+    namespace = "com.mrskillfull.sxgestao"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.seuxico.sxgestao"
+        applicationId = "com.mrskillfull.sxgestao"
         minSdk = 24
         targetSdk = 37
         versionCode = 5

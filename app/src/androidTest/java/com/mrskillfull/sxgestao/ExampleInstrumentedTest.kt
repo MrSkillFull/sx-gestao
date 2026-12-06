@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao
+package com.mrskillfull.sxgestao
 
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,6 +19,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.seuxico.sxgestao", appContext.packageName)
+        assertEquals("com.mrskillfull.sxgestao", appContext.packageName)
     }
 }

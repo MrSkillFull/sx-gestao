@@ -1,13 +1,13 @@
-package com.seuxico.sxgestao
+package com.mrskillfull.sxgestao
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
-import com.seuxico.sxgestao.data.local.GestaoDatabase
-import com.seuxico.sxgestao.data.repository.GestaoRepository
-import com.seuxico.sxgestao.ui.cadastros.*
-import com.seuxico.sxgestao.ui.theme.SXGestaoTheme
+import com.mrskillfull.sxgestao.data.local.GestaoDatabase
+import com.mrskillfull.sxgestao.data.repository.GestaoRepository
+import com.mrskillfull.sxgestao.ui.cadastros.*
+import com.mrskillfull.sxgestao.ui.theme.SXGestaoTheme
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
 import org.junit.*

@@ -1,4 +1,4 @@
-package com.seuxico.sxgestao
+package com.mrskillfull.sxgestao
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected

@@ -1,6 +1,6 @@
-package com.seuxico.sxgestao
+package com.mrskillfull.sxgestao
 
-import com.seuxico.sxgestao.model.*
+import com.mrskillfull.sxgestao.model.*
 import org.junit.Assert.*
 import org.junit.Test
 

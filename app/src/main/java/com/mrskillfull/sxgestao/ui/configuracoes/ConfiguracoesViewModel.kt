@@ -1,11 +1,11 @@
-package com.seuxico.sxgestao.ui.configuracoes
+package com.mrskillfull.sxgestao.ui.configuracoes
 
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.seuxico.sxgestao.data.repository.*
+import com.mrskillfull.sxgestao.data.repository.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
