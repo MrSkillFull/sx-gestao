@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -22,10 +23,11 @@ enum class StatusTipo {
 
 @Composable
 fun StatusBadge(texto: String, tipo: StatusTipo, modifier: Modifier = Modifier) {
+    val fundoClaro = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val (bgColor, textColor) = when (tipo) {
-        StatusTipo.SUCESSO -> StatusGreenContainer to StatusGreenText
-        StatusTipo.ALERTA -> StatusAmberContainer to StatusAmberText
-        StatusTipo.MUTED -> StatusMutedContainer to StatusMutedText
+        StatusTipo.SUCESSO -> if (fundoClaro) LightStatusGreenContainer to LightStatusGreenText else StatusGreenContainer to StatusGreenText
+        StatusTipo.ALERTA -> if (fundoClaro) LightStatusAmberContainer to LightStatusAmberText else StatusAmberContainer to StatusAmberText
+        StatusTipo.MUTED -> if (fundoClaro) LightStatusMutedContainer to LightStatusMutedText else StatusMutedContainer to StatusMutedText
     }
     Box(
         modifier = modifier

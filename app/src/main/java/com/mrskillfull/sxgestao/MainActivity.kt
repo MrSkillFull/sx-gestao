@@ -12,7 +12,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -52,14 +51,14 @@ class MainActivity : ComponentActivity() {
                 SideEffect {
                     val escuro = when (tema) {
                         TemaAplicativo.PRETO -> true
-                        TemaAplicativo.LARANJA -> false
+                        TemaAplicativo.LARANJA, TemaAplicativo.CLARO -> false
                         TemaAplicativo.SISTEMA -> sistemaEscuro
                     }
                     enableEdgeToEdge(
                         statusBarStyle = if (escuro) SystemBarStyle.dark(Color.TRANSPARENT)
                             else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
                         navigationBarStyle = if (escuro) SystemBarStyle.dark(surface)
-                            else SystemBarStyle.light(surface, Color.rgb(23, 18, 15)),
+                            else SystemBarStyle.light(surface, Color.rgb(30, 21, 16)),
                     )
                     window.setBackgroundDrawableResource(android.R.color.transparent)
                     window.decorView.setBackgroundColor(background)
@@ -69,6 +68,7 @@ class MainActivity : ComponentActivity() {
                     selecionarTema = vm::selecionar,
                     escalaFonte = escalaFonte,
                     selecionarEscalaFonte = vm::selecionarEscalaFonte,
+                    snackbarHostState = snackbarHostState,
                 )
                 LaunchedEffect(estadoAtualizacao) {
                     if (estadoAtualizacao == AtualizacaoViewModel.EstadoAtualizacao.Nenhuma &&
@@ -77,7 +77,6 @@ class MainActivity : ComponentActivity() {
                         snackbarHostState.showSnackbar("Não foi possível encontrar atualizações disponíveis.", withDismissAction = false)
                     }
                 }
-                SnackbarHost(hostState = snackbarHostState)
                 val info = when (val estado = estadoAtualizacao) {
                     is AtualizacaoViewModel.EstadoAtualizacao.Disponivel -> estado.info
                     is AtualizacaoViewModel.EstadoAtualizacao.Baixando -> atualizacaoVm.info

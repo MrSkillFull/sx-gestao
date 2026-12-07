@@ -33,6 +33,11 @@ fun ComissaoScreen(
     val barbeiro = state.barbeiros.find { it.id == barbeiroId }
     val confirmacao = state.confirmacoes.find { it.barbeiroId == barbeiroId && it.semanaInicioLocal == semana }
     var desfazer by remember { mutableStateOf(false) }
+    val mostrarFeedback = LocalMostrarFeedback.current
+
+    LaunchedEffect(state.mensagem) {
+        state.mensagem?.let { mostrarFeedback?.invoke(it) }
+    }
 
     Column(
         modifier = Modifier
@@ -53,7 +58,9 @@ fun ComissaoScreen(
         }
 
         Erro(state.erro)
-        state.mensagem?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+        if (mostrarFeedback == null) {
+            state.mensagem?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+        }
 
         // Barber Card
         Card(

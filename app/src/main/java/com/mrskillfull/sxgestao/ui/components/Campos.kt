@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import com.mrskillfull.sxgestao.R
 import com.mrskillfull.sxgestao.model.*
 
+val LocalMostrarFeedback = staticCompositionLocalOf<((String) -> Unit)?> { null }
+
 @Composable
 fun Erro(texto: String?) { if (texto != null) Text(texto, color = MaterialTheme.colorScheme.error,
     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive }) }

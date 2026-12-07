@@ -39,6 +39,7 @@ internal fun SeletorTema(tema: TemaAplicativo, selecionar: (TemaAplicativo) -> U
                     TemaAplicativo.SISTEMA to "Tema do sistema (padrão do aparelho)",
                     TemaAplicativo.PRETO to "Preto e laranja",
                     TemaAplicativo.LARANJA to "Laranja e preto",
+                    TemaAplicativo.CLARO to "Claro e laranja",
                 ).forEach { (opcao, titulo) ->
                     Row(
                         modifier = Modifier

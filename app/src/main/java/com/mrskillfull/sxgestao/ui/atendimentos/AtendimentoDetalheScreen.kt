@@ -28,6 +28,11 @@ fun AtendimentoDetalheScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     var confirmar by remember { mutableStateOf(false) }
     val registro = state.registros.find { it.atendimento.id == id }
+    val mostrarFeedback = LocalMostrarFeedback.current
+
+    LaunchedEffect(state.mensagem) {
+        state.mensagem?.let { mostrarFeedback?.invoke(it) }
+    }
 
     Column(
         modifier = Modifier
@@ -43,7 +48,9 @@ fun AtendimentoDetalheScreen(
 
         Erro(state.erro)
         BloqueiosComissao(vm.bloqueios(id), state.barbeiros, comissao)
-        state.mensagem?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+        if (mostrarFeedback == null) {
+            state.mensagem?.let { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+        }
         if (state.carregando) CircularProgressIndicator()
         if (!state.carregando && registro == null) Text("Atendimento não encontrado.")
 

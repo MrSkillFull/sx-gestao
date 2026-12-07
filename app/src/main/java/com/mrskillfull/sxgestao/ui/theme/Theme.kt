@@ -55,6 +55,26 @@ private val DarkColors = darkColorScheme(
     inversePrimary = Color(0xFF592B00), surfaceTint = Color(0xFFFF9A52),
 )
 
+private val LightColors = lightColorScheme(
+    primary = Color(0xFFC85000), onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFFFE2CC), onPrimaryContainer = Color(0xFF3D1600),
+    secondary = Color(0xFFC85000), onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFFFE2CC), onSecondaryContainer = Color(0xFF3D1600),
+    tertiary = Color(0xFF5E4D42), onTertiary = Color(0xFFFFFFFF),
+    background = Color(0xFFFAF7F4), onBackground = Color(0xFF1E1510),
+    surface = Color(0xFFFFFFFF), onSurface = Color(0xFF1E1510),
+    surfaceVariant = Color(0xFFF3ECE6), onSurfaceVariant = Color(0xFF5E4D42),
+    surfaceDim = Color(0xFFEBE2DA), surfaceBright = Color(0xFFFFFFFF),
+    surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFF7F2ED),
+    surfaceContainer = Color(0xFFF3ECE6), surfaceContainerHigh = Color(0xFFEDE4DC),
+    surfaceContainerHighest = Color(0xFFE7DDD4),
+    outline = Color(0xFF9C8B80), outlineVariant = Color(0xFFE2D7CE),
+    error = Color(0xFFBA1A1A), onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF410002),
+    inverseSurface = Color(0xFF322923), inverseOnSurface = Color(0xFFF8EFE9),
+    inversePrimary = Color(0xFFFFB68A), surfaceTint = Color(0xFFC85000),
+)
+
 private val AppShapes = Shapes(
     small = RoundedCornerShape(8.dp),
     medium = RoundedCornerShape(16.dp),
@@ -67,12 +87,12 @@ fun SXGestaoTheme(
     escalaFonte: EscalaFonte = EscalaFonte.PADRAO,
     content: @Composable () -> Unit,
 ) {
-    val ehEscuro = when (tema) {
-        TemaAplicativo.PRETO -> true
-        TemaAplicativo.LARANJA -> false
-        TemaAplicativo.SISTEMA -> isSystemInDarkTheme()
+    val colors = when (tema) {
+        TemaAplicativo.PRETO -> DarkColors
+        TemaAplicativo.LARANJA -> BrandColors
+        TemaAplicativo.CLARO -> LightColors
+        TemaAplicativo.SISTEMA -> if (isSystemInDarkTheme()) DarkColors else BrandColors
     }
-    val colors = if (ehEscuro) DarkColors else BrandColors
     val densidadeAtual = LocalDensity.current
     val densidadeComEscala = Density(
         density = densidadeAtual.density,

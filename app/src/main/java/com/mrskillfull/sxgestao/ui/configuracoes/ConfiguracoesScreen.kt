@@ -35,6 +35,11 @@ fun ConfiguracoesScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val criar = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> uri?.let(vm::exportar) }
     val abrir = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::validar) }
+    val mostrarFeedback = LocalMostrarFeedback.current
+
+    LaunchedEffect(state.mensagem) {
+        state.mensagem?.let { mostrarFeedback?.invoke(it) }
+    }
 
     Column(
         modifier = Modifier

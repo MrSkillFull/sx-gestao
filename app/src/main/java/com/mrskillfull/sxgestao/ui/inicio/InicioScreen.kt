@@ -388,7 +388,7 @@ private fun InicioCabecalho() {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // O nome da barbearia já é anunciado no texto de boas-vindas.
         Image(
@@ -396,19 +396,18 @@ private fun InicioCabecalho() {
             contentDescription = null,
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
             modifier = Modifier
-                .width(128.dp)
-                .padding(8.dp)
+                .width(68.dp)
                 .aspectRatio(982f / 811f)
         )
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onBackground
             )
             Text(
                 text = stringResource(R.string.inicio_description),
@@ -419,7 +418,7 @@ private fun InicioCabecalho() {
     }
 }
 
-@Preview(name = "Claro · 320dp", widthDp = 320)
+@Preview(name = "Laranja · 320dp", widthDp = 320)
 @Preview(name = "Escuro · 320dp", widthDp = 320, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Preview(name = "Fonte ampliada · 320dp", widthDp = 320, fontScale = 2f)
 @Composable
@@ -434,42 +433,75 @@ private fun InicioCabecalhoPreview() {
     }
 }
 
+@Preview(name = "Claro suave · 320dp", widthDp = 320)
+@Composable
+private fun InicioClaroRecebimentosPreview() {
+    SXGestaoTheme(tema = TemaAplicativo.CLARO) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                InicioCabecalho()
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Recebimentos(
+                            ResumoPeriodo(
+                                liquido = 15000,
+                                quantidade = 3,
+                                recebimentos = mapOf(
+                                    FormaPagamento.PIX to 8000,
+                                    FormaPagamento.DINHEIRO to 3000,
+                                    FormaPagamento.DEBITO to 4000,
+                                    FormaPagamento.CREDITO to 0,
+                                )
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun Recebimentos(resumo: ResumoPeriodo) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             "Recebimentos por forma",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            FormaPagamento.entries.forEach { forma ->
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.weight(1f).padding(horizontal = 2.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FormaPagamento.entries.chunked(2).forEach { linha ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            forma.rotulo(),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            reais(resumo.recebimentos[forma] ?: 0),
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                    linha.forEach { forma ->
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    forma.rotulo(),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    reais(resumo.recebimentos[forma] ?: 0),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
                     }
                 }
             }

@@ -31,6 +31,7 @@ class TemaTest {
                 "Tema do sistema (padrão do aparelho)" to TemaAplicativo.SISTEMA,
                 "Preto e laranja" to TemaAplicativo.PRETO,
                 "Laranja e preto" to TemaAplicativo.LARANJA,
+                "Claro e laranja" to TemaAplicativo.CLARO,
             ).forEach { (titulo, esperado) ->
                 compose.onNodeWithText(titulo).performClick().assertIsSelected()
                 compose.waitForIdle()

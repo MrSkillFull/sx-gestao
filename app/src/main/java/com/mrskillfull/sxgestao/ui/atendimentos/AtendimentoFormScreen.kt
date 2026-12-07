@@ -54,9 +54,10 @@ fun AtendimentoFormScreen(
     BackHandler { sair() }
 
     val context = LocalContext.current
+    val mostrarFeedback = LocalMostrarFeedback.current
     LaunchedEffect(state.salvo) {
         if (state.salvo) {
-            android.widget.Toast.makeText(context, "Atendimento salvo.", android.widget.Toast.LENGTH_SHORT).show()
+            mostrarFeedback?.invoke("Atendimento salvo.")
             voltar()
         }
     }

@@ -12,18 +12,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import com.mrskillfull.sxgestao.ui.components.LocalGestaoRepository
+import com.mrskillfull.sxgestao.ui.components.LocalMostrarFeedback
 import com.mrskillfull.sxgestao.data.repository.GestaoRepository
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Surface
 import androidx.compose.material3.CircularProgressIndicator
@@ -51,6 +55,7 @@ import com.mrskillfull.sxgestao.ui.configuracoes.ConfiguracoesScreen
 import com.mrskillfull.sxgestao.ui.inicio.InicioScreen
 import com.mrskillfull.sxgestao.model.EscalaFonte
 import com.mrskillfull.sxgestao.ui.inicio.ComissaoScreen
+import kotlinx.coroutines.launch
 
 private enum class Destination(
     val route: String,
@@ -70,8 +75,21 @@ fun SXGestaoApp(
     selecionarTema: (TemaAplicativo) -> Unit = {},
     escalaFonte: EscalaFonte = EscalaFonte.PADRAO,
     selecionarEscalaFonte: (EscalaFonte) -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-    CompositionLocalProvider(LocalGestaoRepository provides repository) { AppContent(tema, selecionarTema, escalaFonte, selecionarEscalaFonte) }
+    val scope = rememberCoroutineScope()
+    val mostrarFeedback: (String) -> Unit = { mensagem ->
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(mensagem)
+        }
+    }
+    CompositionLocalProvider(
+        LocalGestaoRepository provides repository,
+        LocalMostrarFeedback provides mostrarFeedback,
+    ) {
+        AppContent(tema, selecionarTema, escalaFonte, selecionarEscalaFonte, snackbarHostState)
+    }
 }
 
 @Composable
@@ -80,18 +98,19 @@ private fun AppContent(
     selecionarTema: (TemaAplicativo) -> Unit,
     escalaFonte: EscalaFonte,
     selecionarEscalaFonte: (EscalaFonte) -> Unit,
+    snackbarHostState: SnackbarHostState,
 ) {
     val geracao by EstadoBase.geracao.collectAsStateWithLifecycle()
     val restaurando by EstadoBase.restaurando.collectAsStateWithLifecycle()
     var ultimaGeracao by rememberSaveable { mutableLongStateOf(geracao) }
-    val context = LocalContext.current
+    val mostrarFeedback = LocalMostrarFeedback.current
     LaunchedEffect(geracao) {
         if (geracao != ultimaGeracao) {
             ultimaGeracao = geracao
-            android.widget.Toast.makeText(context, "Backup restaurado com sucesso.", android.widget.Toast.LENGTH_LONG).show()
+            mostrarFeedback?.invoke("Backup restaurado com sucesso.")
         }
     }
-    key(geracao) { Navegacao(tema, selecionarTema, escalaFonte, selecionarEscalaFonte) }
+    key(geracao) { Navegacao(tema, selecionarTema, escalaFonte, selecionarEscalaFonte, snackbarHostState) }
     if (restaurando) Dialog(onDismissRequest = {}, properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)) {
         Surface { Column(Modifier.padding(24.dp)) { CircularProgressIndicator(); Text("Restaurando backup…") } }
     }
@@ -103,12 +122,14 @@ private fun Navegacao(
     selecionarTema: (TemaAplicativo) -> Unit,
     escalaFonte: EscalaFonte,
     selecionarEscalaFonte: (EscalaFonte) -> Unit,
+    snackbarHostState: SnackbarHostState,
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val abrirComissao: (String, Long) -> Unit = { barbeiro, semana -> navController.navigate("comissao/$barbeiro/$semana") }
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
             if (Destination.entries.any { it.route == backStackEntry?.destination?.route }) {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {

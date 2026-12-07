@@ -44,6 +44,11 @@ fun CadastrosScreen(vm: CadastrosViewModel = gestaoViewModel { CadastrosViewMode
     val focus = LocalFocusManager.current
     val lista = rememberLazyListState()
     val scope = rememberCoroutineScope()
+    val mostrarFeedback = LocalMostrarFeedback.current
+
+    LaunchedEffect(state.mensagem) {
+        state.mensagem?.let { mostrarFeedback?.invoke(it) }
+    }
 
     BackHandler(form != null) { vm.abrir(null) }
 
@@ -80,8 +85,10 @@ fun CadastrosScreen(vm: CadastrosViewModel = gestaoViewModel { CadastrosViewMode
             }
         }
 
-        state.mensagem?.let {
-            item { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+        if (mostrarFeedback == null) {
+            state.mensagem?.let {
+                item { Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+            }
         }
 
         if (form == null) {
