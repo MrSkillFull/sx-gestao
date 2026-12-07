@@ -6,6 +6,24 @@ Este projeto adere ao versionamento semântico [SemVer](https://semver.org/lang/
 
 ---
 
+## [2.0.1]
+
+### Adicionado
+- **Tema Claro e Laranja:** Nova opção de aparência "Claro e laranja" com fundo neutro claro, alto contraste e adaptação automática das cores dos badges de status, mantendo os temas existentes.
+- **Extrato Semanal na Comissão:** Exibição da produção na semana e lista dos atendimentos válidos do barbeiro diretamente na tela de comissão semanal, com acesso rápido ao detalhe de cada registro.
+- **Produção na Tela Inicial:** Exibição da produção semanal individual nos cards dos barbeiros e card semanal com a produção do proprietário (taxa 0%).
+- **Filtros e Agrupamento no Histórico:** Filtros rápidos por período (`Todos`, `Hoje`, `Esta semana`), alternância para ocultar cancelados, filtro por barbeiro e agrupamento diário (`Hoje`, `Ontem`, data) com subtotal do dia.
+- **Reativação e Descarte em Cadastros:** Ordenação de ativos acima dos inativos em seção retrátil, botão para reativar cadastros inativos e diálogo de confirmação ao descartar alterações não salvas.
+- **Backup Datado e Versão do App:** Sugestão automática de nome com data ao exportar backup (`sx-gestao-backup-AAAA-MM-DD.json`) e exibição discreta da versão instalada em Configurações.
+
+### Alterado
+- **Formulário de Atendimento Ágil:** Seleção em 1 toque por chips para barbeiros (com pré-seleção automática quando há apenas um ativo), serviços ativos e forma de pagamento única em grade 2×2; ícones de calendário e relógio integrados aos campos; desconto por item recolhido por padrão; rodapé fixo com total líquido e botão de envio; e rolagem automática até o primeiro campo com erro.
+- **Cabeçalho e Painel Inicial:** `SXGestaoTopBar` mais compacta nas abas e telas internas, cabeçalho inicial reduzido e grade 2×2 para `Recebimentos por forma`.
+- **Detalhe de Atendimento:** Banner de somente leitura (`Cancelado · somente leitura`) para atendimentos cancelados e botões de ação mais enxutos.
+- **Feedbacks Padronizados:** Exibição consistente das confirmações e avisos via `SnackbarHost` integrado ao `Scaffold` principal.
+
+---
+
 ## [2.0.0]
 
 ### Adicionado
@@ -61,6 +79,7 @@ Este projeto adere ao versionamento semântico [SemVer](https://semver.org/lang/
 - Suporte inicial a temas visuais (Preto e Laranja / Laranja e Preto).
 
 
+[2.0.1]: https://github.com/MrSkillFull/sx-gestao/compare/v2.0.0...2.0.1
 [2.0.0]: https://github.com/MrSkillFull/sx-gestao/compare/v1.1.2...v2.0.0
 [1.1.2]: https://github.com/MrSkillFull/sx-gestao/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/MrSkillFull/sx-gestao/compare/v1.1.0...v1.1.1
