@@ -35,7 +35,17 @@ class AtendimentoViewModel(private val repo: GestaoRepository, private val id: S
     }
     fun carregar() { viewModelScope.launch {
         try { combine(repo.barbeiros(), repo.servicos(), repo.confirmacoes()) { b, s, c -> Triple(b, s, c) }.collect { (b, s, c) ->
-            mutable.update { it.copy(barbeiros = b, servicos = s, confirmacoes = c, carregando = false) }
+            mutable.update { atual ->
+                var novoForm = atual.form
+                if (id == null && atual.form == inicial && atual.form.barbeiroId.isEmpty()) {
+                    val ativos = b.filter { it.ativo }
+                    if (ativos.size == 1) {
+                        inicial = inicial.copy(barbeiroId = ativos.single().id)
+                        novoForm = inicial
+                    }
+                }
+                atual.copy(form = novoForm, barbeiros = b, servicos = s, confirmacoes = c, carregando = false)
+            }
         } } catch (e: CancellationException) { throw e } catch (e: Exception) {
             mutable.update { it.copy(carregando = false, erro = "Não foi possível ler os cadastros. Tente novamente.") }
         }

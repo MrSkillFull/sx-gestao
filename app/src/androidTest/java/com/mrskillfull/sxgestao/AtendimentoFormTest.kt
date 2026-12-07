@@ -28,13 +28,13 @@ class AtendimentoFormTest {
     @After fun fechar() { db.close() }
     @Test fun registrarRepeticaoDescontoEPagamento() {
         compose.setContent { SXGestaoTheme { AtendimentoFormScreen({}, vm) } }
-        compose.onNodeWithText("Selecionar Barbeiro").performScrollTo().performClick()
-        compose.onNodeWithText("João").performClick()
+        compose.onNodeWithText("João").performScrollTo().performClick()
         repeat(2) {
-            compose.onNode(hasText("Adicionar serviço") and hasClickAction()).performScrollTo().performClick()
-            compose.onNode(hasText("Corte ·", substring = true) and hasClickAction()).performClick()
+            compose.onNode(hasText("Corte ·", substring = true) and hasClickAction()).performScrollTo().performClick()
         }
+        compose.onAllNodesWithText("+ Desconto")[0].performScrollTo().performClick()
         compose.onNodeWithText("Desconto do item 1").performScrollTo().performTextReplacement("5,00")
+        compose.onAllNodesWithText("+ Desconto")[0].performScrollTo().performClick()
         compose.onNodeWithText("Desconto do item 2").performScrollTo().performTextReplacement("30,00")
         compose.onNodeWithText("Dividir pagamento").performScrollTo().performClick()
         compose.onNodeWithText("Valor da parte 1").performScrollTo().performTextReplacement("10,00")

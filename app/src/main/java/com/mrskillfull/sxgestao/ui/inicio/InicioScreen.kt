@@ -74,7 +74,7 @@ fun InicioScreen(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                "Novo Atendimento",
+                "Novo atendimento",
                 style = MaterialTheme.typography.labelLarge,
                 fontSize = 16.sp
             )

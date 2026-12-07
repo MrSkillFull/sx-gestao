@@ -38,9 +38,8 @@ class MvpIntegradoTest {
             compose.waitUntil(5000) { runBlocking { repo.servicos().first().isNotEmpty() } }
             aba("Início"); clicar("Novo atendimento")
             compose.waitUntil(5000) { compose.onAllNodesWithText("Cadastre um barbeiro ativo na aba Cadastros.").fetchSemanticsNodes().isEmpty() }
-            clicar("Selecionar Barbeiro"); compose.onNodeWithText("João").performClick()
-            compose.onNode(hasText("Adicionar serviço") and hasClickAction()).performScrollTo().performClick()
-            compose.onNode(hasText("Corte ·", substring = true) and hasClickAction()).performClick()
+            clicar("João")
+            compose.onNode(hasText("Corte ·", substring = true) and hasClickAction()).performScrollTo().performClick()
             clicar("Concluir atendimento")
             compose.waitUntil(5000) { compose.onAllNodes(hasText("Parcela da barbearia: ${reais(7000)}")).fetchSemanticsNodes().isNotEmpty() }
             clicar("João")
@@ -49,6 +48,7 @@ class MvpIntegradoTest {
             clicar("Desfazer confirmação"); compose.onNodeWithText("Desfazer", substring = false).performClick()
             compose.waitUntil(5000) { runBlocking { repo.confirmacoes().first().isEmpty() } }
             clicar("Voltar"); aba("Atendimentos"); clicar("João"); clicar("Editar")
+            clicar("+ Desconto")
             compose.onNodeWithText("Desconto do item 1").performScrollTo().performTextReplacement("10,00")
             clicar("Salvar alterações")
             compose.waitUntil(5000) { runBlocking { repo.historico(LocalDate.MIN, LocalDate.MAX).first().single().itens.single().descontoCentavos == 1000L } }
