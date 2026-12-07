@@ -59,6 +59,26 @@ fun AtendimentoDetalheScreen(
             val barbeiro = state.barbeiros.find { it.id == a.barbeiroId }
             val total = RegrasFinanceiras.liquido(registro.itens.map { it.precoAplicadoCentavos to it.descontoCentavos })
 
+            if (a.cancelado) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        StatusBadge(texto = "Cancelado · somente leitura", tipo = StatusTipo.MUTED)
+                        Text(
+                            "Este registro permanece no histórico e não entra nos totais de faturamento ou comissão.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
             // Barber & Date Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -239,19 +259,19 @@ fun AtendimentoDetalheScreen(
                     Button(
                         onClick = editar,
                         enabled = !state.gravando,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).sizeIn(minHeight = 48.dp),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Editar Atendimento")
+                        Text("Editar")
                     }
                     OutlinedButton(
                         onClick = { confirmar = true },
                         enabled = !state.gravando,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).sizeIn(minHeight = 48.dp),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(
-                            if (state.gravando) "Cancelando…" else "Cancelar Atendimento",
+                            if (state.gravando) "Cancelando…" else "Cancelar atendimento",
                             color = MaterialTheme.colorScheme.error
                         )
                     }
@@ -273,7 +293,7 @@ fun AtendimentoDetalheScreen(
             },
             confirmButton = {
                 TextButton(onClick = { confirmar = false; vm.cancelar(id) }) {
-                    Text("Confirmar Cancelamento", color = MaterialTheme.colorScheme.error)
+                    Text("Confirmar cancelamento", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {

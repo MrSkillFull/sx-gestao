@@ -157,27 +157,34 @@ fun InicioScreen(
         }
 
         // Section 2: Comissões Semanais
+        val ehSemanaAtual = state.semana == LocalDate.ofEpochDay(CalendarioFinanceiro.semana(state.hoje))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(
-                    "Comissões semanais",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    "${state.semana.format(formatoData)} a ${state.semana.plusDays(6).format(formatoData)}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "Comissões semanais",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        "${state.semana.format(formatoData)} a ${state.semana.plusDays(6).format(formatoData)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (ehSemanaAtual) {
+                    StatusBadge(texto = "Semana atual", tipo = StatusTipo.SUCESSO)
+                }
             }
 
             // Week picker controls
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 OutlinedButton(
@@ -188,13 +195,24 @@ fun InicioScreen(
                 ) {
                     Text("« Anterior", style = MaterialTheme.typography.labelMedium)
                 }
-                Button(
-                    onClick = { vm.semana(LocalDate.now()) },
-                    enabled = !state.gravando,
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
-                ) {
-                    Text("Atual", style = MaterialTheme.typography.labelMedium)
+                if (ehSemanaAtual) {
+                    Button(
+                        onClick = { vm.semana(LocalDate.now()) },
+                        enabled = !state.gravando,
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                    ) {
+                        Text("Atual", style = MaterialTheme.typography.labelMedium)
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = { vm.semana(LocalDate.now()) },
+                        enabled = !state.gravando,
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                    ) {
+                        Text("Atual", style = MaterialTheme.typography.labelMedium)
+                    }
                 }
                 OutlinedButton(
                     onClick = { vm.semana(state.semana.plusWeeks(1)) },
@@ -225,8 +243,9 @@ fun InicioScreen(
             }
 
             val comissionados = state.barbeiros.filterNot { it.proprietario }
+            val proprietarios = state.barbeiros.filter { it.proprietario }
 
-            if (comissionados.isEmpty()) {
+            if (comissionados.isEmpty() && proprietarios.isEmpty()) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -238,12 +257,25 @@ fun InicioScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            } else if (comissionados.isEmpty()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ) {
+                    Text(
+                        "Nenhum barbeiro comissionado cadastrado.",
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
             comissionados.forEach { barbeiro ->
                 val confirmacao = state.confirmacoes.find {
                     it.barbeiroId == barbeiro.id && it.semanaInicioLocal == state.semana.toEpochDay()
                 }
+                val producao = state.resumo.faturamentoPorBarbeiro[barbeiro.id] ?: 0L
                 OutlinedCard(
                     onClick = { comissao(barbeiro.id, state.semana.toEpochDay()) },
                     modifier = Modifier.fillMaxWidth(),
@@ -258,7 +290,8 @@ fun InicioScreen(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.weight(1f)
                         ) {
                             Surface(
                                 modifier = Modifier
@@ -275,7 +308,7 @@ fun InicioScreen(
                                     )
                                 }
                             }
-                            Column {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
                                     barbeiro.nome,
                                     style = MaterialTheme.typography.titleMedium,
@@ -286,6 +319,11 @@ fun InicioScreen(
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    "Produção: ${reais(producao)}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -304,6 +342,41 @@ fun InicioScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                    }
+                }
+            }
+
+            proprietarios.forEach { proprietario ->
+                val producao = state.resumo.faturamentoPorBarbeiro[proprietario.id] ?: 0L
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                "${proprietario.nome} · Proprietário",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                "Produção na semana: ${reais(producao)}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        StatusBadge(texto = "Taxa 0%", tipo = StatusTipo.MUTED)
                     }
                 }
             }

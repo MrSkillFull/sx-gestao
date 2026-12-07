@@ -21,6 +21,7 @@ import com.mrskillfull.sxgestao.R
 import com.mrskillfull.sxgestao.model.EscalaFonte
 import com.mrskillfull.sxgestao.model.TemaAplicativo
 import com.mrskillfull.sxgestao.ui.components.*
+import java.time.LocalDate
 
 @Composable
 fun ConfiguracoesScreen(
@@ -36,6 +37,12 @@ fun ConfiguracoesScreen(
     val criar = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> uri?.let(vm::exportar) }
     val abrir = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::validar) }
     val mostrarFeedback = LocalMostrarFeedback.current
+    val versaoApp = remember(context) {
+        runCatching {
+            @Suppress("DEPRECATION")
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "—"
+        }.getOrDefault("—")
+    }
 
     LaunchedEffect(state.mensagem) {
         state.mensagem?.let { mostrarFeedback?.invoke(it) }
@@ -96,7 +103,7 @@ fun ConfiguracoesScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Button(
-                        onClick = { criar.launch("sx-gestao-backup.json") },
+                        onClick = { criar.launch("sx-gestao-backup-${LocalDate.now()}.json") },
                         enabled = !state.ocupado,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
@@ -138,16 +145,25 @@ fun ConfiguracoesScreen(
 
                 Erro(state.erro)
 
-                state.mensagem?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                    )
+                if (mostrarFeedback == null) {
+                    state.mensagem?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                        )
+                    }
                 }
             }
         }
+
+        Text(
+            "SX Gestão · Versão $versaoApp · Operação offline",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp)
+        )
     }
 
     if (state.arquivo != null && !state.ocupado) {

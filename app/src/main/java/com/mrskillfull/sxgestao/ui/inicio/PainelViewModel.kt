@@ -11,14 +11,25 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
-data class ResumoPeriodo(val liquido: Long = 0, val quantidade: Int = 0, val recebimentos: Map<FormaPagamento, Long> = emptyMap(), val comissoes: Map<String, Long> = emptyMap()) {
+data class ResumoPeriodo(
+    val liquido: Long = 0,
+    val quantidade: Int = 0,
+    val recebimentos: Map<FormaPagamento, Long> = emptyMap(),
+    val comissoes: Map<String, Long> = emptyMap(),
+    val faturamentoPorBarbeiro: Map<String, Long> = emptyMap(),
+) {
     val parcelaBarbearia get() = Math.subtractExact(liquido, RegrasFinanceiras.soma(comissoes.values))
 }
 fun resumir(registros: List<AtendimentoCompleto>): ResumoPeriodo {
     val validos = registros.filterNot { it.atendimento.cancelado }
-    return ResumoPeriodo(RegrasFinanceiras.soma(validos.map { a -> RegrasFinanceiras.liquido(a.itens.map { it.precoAplicadoCentavos to it.descontoCentavos }) }), validos.size,
-        validos.flatMap { it.pagamentos }.groupBy { FormaPagamento.valueOf(it.forma) }.mapValues { (_, partes) -> RegrasFinanceiras.soma(partes.map { it.valorCentavos }) },
-        validos.groupBy { it.atendimento.barbeiroId }.mapValues { (_, atendimentos) -> RegrasFinanceiras.soma(atendimentos.map { a -> RegrasFinanceiras.comissao(RegrasFinanceiras.liquido(a.itens.map { it.precoAplicadoCentavos to it.descontoCentavos }), a.atendimento.taxaAplicadaBp) }) })
+    val porBarbeiro = validos.groupBy { it.atendimento.barbeiroId }
+    return ResumoPeriodo(
+        liquido = RegrasFinanceiras.soma(validos.map { a -> RegrasFinanceiras.liquido(a.itens.map { it.precoAplicadoCentavos to it.descontoCentavos }) }),
+        quantidade = validos.size,
+        recebimentos = validos.flatMap { it.pagamentos }.groupBy { FormaPagamento.valueOf(it.forma) }.mapValues { (_, partes) -> RegrasFinanceiras.soma(partes.map { it.valorCentavos }) },
+        comissoes = porBarbeiro.mapValues { (_, atendimentos) -> RegrasFinanceiras.soma(atendimentos.map { a -> RegrasFinanceiras.comissao(RegrasFinanceiras.liquido(a.itens.map { it.precoAplicadoCentavos to it.descontoCentavos }), a.atendimento.taxaAplicadaBp) }) },
+        faturamentoPorBarbeiro = porBarbeiro.mapValues { (_, atendimentos) -> RegrasFinanceiras.soma(atendimentos.map { a -> RegrasFinanceiras.liquido(a.itens.map { it.precoAplicadoCentavos to it.descontoCentavos }) }) },
+    )
 }
 data class PainelState(val hoje: LocalDate = LocalDate.now(), val semana: LocalDate = LocalDate.ofEpochDay(CalendarioFinanceiro.semana(LocalDate.now())),
     val dia: ResumoPeriodo = ResumoPeriodo(), val resumo: ResumoPeriodo = ResumoPeriodo(), val barbeiros: List<Barbeiro> = emptyList(),

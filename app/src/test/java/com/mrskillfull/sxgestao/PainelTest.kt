@@ -15,6 +15,7 @@ class PainelTest {
         val r = resumir(listOf(a, a.copy(atendimento = a.atendimento.copy(id = novoId(), cancelado = true))))
         assertEquals(10000L, r.liquido)
         assertEquals(3000L, r.comissoes[b])
+        assertEquals(10000L, r.faturamentoPorBarbeiro[b])
         assertEquals(7000L, r.parcelaBarbearia)
         assertEquals(1, r.quantidade)
         assertEquals(10000L, r.recebimentos.values.sum())
