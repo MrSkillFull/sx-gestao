@@ -28,6 +28,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mrskillfull.sxgestao.R
+import com.mrskillfull.sxgestao.data.local.Barbeiro
+import com.mrskillfull.sxgestao.data.local.Servico
 import com.mrskillfull.sxgestao.model.*
 import com.mrskillfull.sxgestao.ui.components.*
 import kotlinx.coroutines.launch
@@ -36,7 +38,9 @@ import kotlinx.coroutines.launch
 fun CadastrosScreen(vm: CadastrosViewModel = gestaoViewModel { CadastrosViewModel(it) }) {
     val state by vm.state.collectAsStateWithLifecycle()
     var barbeiros by rememberSaveable { mutableStateOf(true) }
+    var mostrarInativos by rememberSaveable { mutableStateOf(true) }
     var confirmar by remember { mutableStateOf(false) }
+    var confirmarDescarte by remember { mutableStateOf(false) }
     val form = state.form
     var valorEmFoco by remember(form?.id) { mutableStateOf(false) }
     val nomeFocus = remember { FocusRequester() }
@@ -46,11 +50,17 @@ fun CadastrosScreen(vm: CadastrosViewModel = gestaoViewModel { CadastrosViewMode
     val scope = rememberCoroutineScope()
     val mostrarFeedback = LocalMostrarFeedback.current
 
+    val sair = {
+        if (!state.gravando) {
+            if (vm.formAlterado) confirmarDescarte = true else vm.abrir(null)
+        }
+    }
+
     LaunchedEffect(state.mensagem) {
         state.mensagem?.let { mostrarFeedback?.invoke(it) }
     }
 
-    BackHandler(form != null) { vm.abrir(null) }
+    BackHandler(form != null) { sair() }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().imePadding(),
@@ -60,9 +70,9 @@ fun CadastrosScreen(vm: CadastrosViewModel = gestaoViewModel { CadastrosViewMode
     ) {
         item {
             SXGestaoTopBar(
-                titulo = if (form == null) "Cadastros" else if (form.existente) "Editar Cadastro" else "Novo Cadastro",
+                titulo = if (form == null) "Cadastros" else if (form.existente) "Editar cadastro" else "Novo cadastro",
                 subtitulo = if (form == null) stringResource(R.string.cadastros_description) else null,
-                voltar = if (form != null) { { vm.abrir(null) } } else null
+                voltar = if (form != null) sair else null
             )
         }
 
@@ -141,13 +151,14 @@ fun CadastrosScreen(vm: CadastrosViewModel = gestaoViewModel { CadastrosViewMode
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (barbeiros) "Novo Barbeiro" else "Novo Serviço",
+                        if (barbeiros) "Novo barbeiro" else "Novo serviço",
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
             }
 
             if (barbeiros) {
+                val (ativos, inativos) = state.barbeiros.partition { it.ativo }
                 if (state.barbeiros.isEmpty()) {
                     item {
                         Card(
@@ -164,91 +175,54 @@ fun CadastrosScreen(vm: CadastrosViewModel = gestaoViewModel { CadastrosViewMode
                         }
                     }
                 }
-                items(state.barbeiros, key = { it.id }) { b ->
-                    OutlinedCard(
-                        onClick = {
-                            vm.abrir(
-                                CadastroForm(
-                                    barbeiro = true,
-                                    id = b.id,
-                                    nome = b.nome,
-                                    valor = decimal(b.taxaComissaoBp.toLong()),
-                                    proprietario = b.proprietario,
-                                    ativo = b.ativo,
-                                    existente = true
-                                )
+                items(ativos, key = { it.id }) { b ->
+                    BarbeiroItemCard(b) {
+                        vm.abrir(
+                            CadastroForm(
+                                barbeiro = true,
+                                id = b.id,
+                                nome = b.nome,
+                                valor = decimal(b.taxaComissaoBp.toLong()),
+                                proprietario = b.proprietario,
+                                ativo = b.ativo,
+                                existente = true
                             )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                        )
+                    }
+                }
+                if (inativos.isNotEmpty()) {
+                    item(key = "inativos_barbeiros_header") {
+                        TextButton(
+                            onClick = { mostrarInativos = !mostrarInativos },
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Surface(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape),
-                                    color = MaterialTheme.colorScheme.primaryContainer
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.ic_barber),
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                }
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Text(
-                                            b.nome,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        if (b.proprietario) {
-                                            StatusBadge(texto = "Proprietário", tipo = StatusTipo.MUTED)
-                                        }
-                                    }
-                                    Text(
-                                        "Taxa: ${decimal(b.taxaComissaoBp.toLong())}%",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.SemiBold
+                            Text(
+                                if (mostrarInativos) "Ocultar inativos (${inativos.size})"
+                                else "Mostrar inativos (${inativos.size})",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    if (mostrarInativos) {
+                        items(inativos, key = { it.id }) { b ->
+                            BarbeiroItemCard(b) {
+                                vm.abrir(
+                                    CadastroForm(
+                                        barbeiro = true,
+                                        id = b.id,
+                                        nome = b.nome,
+                                        valor = decimal(b.taxaComissaoBp.toLong()),
+                                        proprietario = b.proprietario,
+                                        ativo = b.ativo,
+                                        existente = true
                                     )
-                                }
-                            }
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                StatusBadge(
-                                    texto = if (b.ativo) "Ativo" else "Inativo",
-                                    tipo = if (b.ativo) StatusTipo.SUCESSO else StatusTipo.MUTED
-                                )
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_chevron_right),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
                     }
                 }
             } else {
+                val (ativos, inativos) = state.servicos.partition { it.ativo }
                 if (state.servicos.isEmpty()) {
                     item {
                         Card(
@@ -265,76 +239,45 @@ fun CadastrosScreen(vm: CadastrosViewModel = gestaoViewModel { CadastrosViewMode
                         }
                     }
                 }
-                items(state.servicos, key = { it.id }) { s ->
-                    OutlinedCard(
-                        onClick = {
-                            vm.abrir(
-                                CadastroForm(
-                                    barbeiro = false,
-                                    id = s.id,
-                                    nome = s.nome,
-                                    valor = decimal(s.precoCentavos),
-                                    ativo = s.ativo,
-                                    existente = true
-                                )
+                items(ativos, key = { it.id }) { s ->
+                    ServicoItemCard(s) {
+                        vm.abrir(
+                            CadastroForm(
+                                barbeiro = false,
+                                id = s.id,
+                                nome = s.nome,
+                                valor = decimal(s.precoCentavos),
+                                ativo = s.ativo,
+                                existente = true
                             )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                        )
+                    }
+                }
+                if (inativos.isNotEmpty()) {
+                    item(key = "inativos_servicos_header") {
+                        TextButton(
+                            onClick = { mostrarInativos = !mostrarInativos },
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Surface(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape),
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.ic_service),
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                }
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(
-                                        s.nome,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold
+                            Text(
+                                if (mostrarInativos) "Ocultar inativos (${inativos.size})"
+                                else "Mostrar inativos (${inativos.size})",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    if (mostrarInativos) {
+                        items(inativos, key = { it.id }) { s ->
+                            ServicoItemCard(s) {
+                                vm.abrir(
+                                    CadastroForm(
+                                        barbeiro = false,
+                                        id = s.id,
+                                        nome = s.nome,
+                                        valor = decimal(s.precoCentavos),
+                                        ativo = s.ativo,
+                                        existente = true
                                     )
-                                    Text(
-                                        reais(s.precoCentavos),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
-                            }
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                StatusBadge(
-                                    texto = if (s.ativo) "Ativo" else "Inativo",
-                                    tipo = if (s.ativo) StatusTipo.SUCESSO else StatusTipo.MUTED
-                                )
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_chevron_right),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -437,7 +380,7 @@ fun CadastrosScreen(vm: CadastrosViewModel = gestaoViewModel { CadastrosViewMode
                             contentPadding = PaddingValues(vertical = 12.dp)
                         ) {
                             Text(
-                                if (state.gravando) "Salvando…" else "Salvar Cadastro",
+                                if (state.gravando) "Salvando…" else "Salvar cadastro",
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
@@ -449,12 +392,20 @@ fun CadastrosScreen(vm: CadastrosViewModel = gestaoViewModel { CadastrosViewMode
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
-                                Text("Inativar Cadastro", color = MaterialTheme.colorScheme.error)
+                                Text("Inativar cadastro", color = MaterialTheme.colorScheme.error)
                             }
                         }
 
-                        if (!form.ativo) {
+                        if (form.existente && !form.ativo) {
                             StatusBadge(texto = "Inativo · Preservado no histórico", tipo = StatusTipo.MUTED)
+                            OutlinedButton(
+                                onClick = { vm.salvar(reativar = true) },
+                                enabled = !state.gravando && !state.carregando,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text("Reativar cadastro")
+                            }
                         }
                     }
                 }
@@ -476,5 +427,163 @@ fun CadastrosScreen(vm: CadastrosViewModel = gestaoViewModel { CadastrosViewMode
                 TextButton(onClick = { confirmar = false }) { Text("Voltar") }
             }
         )
+    }
+
+    if (confirmarDescarte) {
+        AlertDialog(
+            onDismissRequest = { confirmarDescarte = false },
+            title = { Text("Descartar alterações?") },
+            text = { Text("As alterações deste cadastro serão perdidas.") },
+            confirmButton = {
+                TextButton(onClick = { confirmarDescarte = false; vm.abrir(null) }) {
+                    Text("Descartar alterações", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmarDescarte = false }) { Text("Continuar editando") }
+            }
+        )
+    }
+}
+
+@Composable
+private fun BarbeiroItemCard(b: Barbeiro, onClick: () -> Unit) {
+    OutlinedCard(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_barber),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            b.nome,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (b.proprietario) {
+                            StatusBadge(texto = "Proprietário", tipo = StatusTipo.MUTED)
+                        }
+                    }
+                    Text(
+                        "Taxa: ${decimal(b.taxaComissaoBp.toLong())}%",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                StatusBadge(
+                    texto = if (b.ativo) "Ativo" else "Inativo",
+                    tipo = if (b.ativo) StatusTipo.SUCESSO else StatusTipo.MUTED
+                )
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ServicoItemCard(s: Servico, onClick: () -> Unit) {
+    OutlinedCard(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_service),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        s.nome,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        reais(s.precoCentavos),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                StatusBadge(
+                    texto = if (s.ativo) "Ativo" else "Inativo",
+                    tipo = if (s.ativo) StatusTipo.SUCESSO else StatusTipo.MUTED
+                )
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }

@@ -23,7 +23,8 @@ fun ComissaoScreen(
     barbeiroId: String,
     semana: Long,
     voltar: () -> Unit,
-    vm: PainelViewModel = gestaoViewModel { PainelViewModel(it) }
+    vm: PainelViewModel = gestaoViewModel { PainelViewModel(it) },
+    detalhe: ((String) -> Unit)? = null,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val segunda = LocalDate.ofEpochDay(semana)
@@ -32,6 +33,9 @@ fun ComissaoScreen(
 
     val barbeiro = state.barbeiros.find { it.id == barbeiroId }
     val confirmacao = state.confirmacoes.find { it.barbeiroId == barbeiroId && it.semanaInicioLocal == semana }
+    val atendimentosBarbeiro = remember(state.registrosSemana, barbeiroId) {
+        state.registrosSemana.filter { it.atendimento.barbeiroId == barbeiroId }
+    }
     var desfazer by remember { mutableStateOf(false) }
     val mostrarFeedback = LocalMostrarFeedback.current
 
@@ -47,7 +51,7 @@ fun ComissaoScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         SXGestaoTopBar(
-            titulo = "Comissão Semanal",
+            titulo = "Comissão semanal",
             voltar = voltar
         )
 
@@ -113,7 +117,7 @@ fun ComissaoScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Situação da Apuração",
+                        "Situação da apuração",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -126,18 +130,36 @@ fun ComissaoScreen(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
 
                 if (state.semana == segunda) {
-                    Column {
-                        Text(
-                            "Valor Apurado",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            reais(state.resumo.comissoes[barbeiroId] ?: 0),
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Bottom
+                    ) {
+                        Column {
+                            Text(
+                                "Valor apurado",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                reais(state.resumo.comissoes[barbeiroId] ?: 0),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                "Produção na semana",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                reais(state.resumo.faturamentoPorBarbeiro[barbeiroId] ?: 0),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                 }
 
@@ -159,20 +181,121 @@ fun ComissaoScreen(
                     OutlinedButton(
                         onClick = { desfazer = true },
                         enabled = !state.gravando,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Desfazer Confirmação", color = MaterialTheme.colorScheme.error)
+                        Text("Desfazer confirmação", color = MaterialTheme.colorScheme.error)
                     }
                 } else {
                     Button(
                         onClick = { vm.confirmar(barbeiroId, segunda) },
                         enabled = !state.gravando && !state.carregando && barbeiro != null,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp),
                         shape = RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(vertical = 12.dp)
                     ) {
-                        Text(if (state.gravando) "Confirmando…" else "Confirmar Pagamento")
+                        Text(if (state.gravando) "Confirmando…" else "Confirmar pagamento")
+                    }
+                }
+            }
+        }
+
+        // Section: Extrato de atendimentos da semana
+        if (state.semana == segunda && !state.carregando) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    "Atendimentos da semana (${atendimentosBarbeiro.size})",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.semantics { heading() }
+                )
+
+                if (atendimentosBarbeiro.isEmpty()) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(
+                            "Nenhum atendimento válido neste período.",
+                            modifier = Modifier.padding(16.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    atendimentosBarbeiro.forEach { registro ->
+                        val a = registro.atendimento
+                        val liquido = RegrasFinanceiras.liquido(registro.itens.map { it.precoAplicadoCentavos to it.descontoCentavos })
+                        val comissaoItem = RegrasFinanceiras.comissao(liquido, a.taxaAplicadaBp)
+                        val servicosTexto = registro.itens.joinToString(", ") { item ->
+                            state.servicos.find { it.id == item.servicoId }?.nome ?: "Serviço"
+                        }
+                        val cardConteudo: @Composable () -> Unit = {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        "${registro.horarioLocal().format(formatoData)} · ${registro.horarioLocal().format(formatoHora)}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        servicosTexto,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        "Líquido: ${reais(liquido)} · Taxa ${decimal(a.taxaAplicadaBp.toLong())}%",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        Text(
+                                            reais(comissaoItem),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            "comissão",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    if (detalhe != null) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_chevron_right),
+                                            contentDescription = "Ver atendimento",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (detalhe != null) {
+                            OutlinedCard(
+                                onClick = { detalhe(a.id) },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp)
+                            ) { cardConteudo() }
+                        } else {
+                            OutlinedCard(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp)
+                            ) { cardConteudo() }
+                        }
                     }
                 }
             }

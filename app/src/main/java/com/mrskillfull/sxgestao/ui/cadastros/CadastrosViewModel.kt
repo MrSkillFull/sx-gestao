@@ -20,6 +20,9 @@ data class CadastrosState(val barbeiros: List<Barbeiro> = emptyList(), val servi
 class CadastrosViewModel(private val repo: GestaoRepository) : ViewModel() {
     private val mutable = MutableStateFlow(CadastrosState())
     val state = mutable.asStateFlow()
+    private var formInicial: CadastroForm? = null
+    val formAlterado: Boolean get() = state.value.form != null && state.value.form != formInicial
+
     init { carregar() }
     fun carregar() { viewModelScope.launch {
         try { combine(repo.barbeiros(), repo.servicos()) { b, s -> b to s }.collect { (b, s) ->
@@ -28,7 +31,11 @@ class CadastrosViewModel(private val repo: GestaoRepository) : ViewModel() {
             mutable.update { it.copy(carregando = false, erro = "Não foi possível ler os cadastros. Tente novamente.") }
         }
     } }
-    fun abrir(form: CadastroForm?) { if (!state.value.gravando) mutable.update { it.copy(form = form, mensagem = null, erro = null) } }
+    fun abrir(form: CadastroForm?) {
+        if (state.value.gravando) return
+        formInicial = form
+        mutable.update { it.copy(form = form, mensagem = null, erro = null) }
+    }
     fun alterar(form: CadastroForm) { if (!state.value.gravando) mutable.update { it.copy(form = form) } }
     fun normalizarValor() {
         val form = state.value.form ?: return
@@ -36,7 +43,7 @@ class CadastrosViewModel(private val repo: GestaoRepository) : ViewModel() {
         alterar(form.copy(valor = valor?.let(::decimal) ?: form.valor,
             erroValor = if (valor == null) "Valor inválido. Confira o formato e o limite." else null))
     }
-    fun salvar(inativar: Boolean = false) {
+    fun salvar(inativar: Boolean = false, reativar: Boolean = false) {
         val form = state.value.form ?: return
         if (state.value.gravando || state.value.carregando) return
         val valor = runCatching { if (form.barbeiro) {
@@ -47,11 +54,23 @@ class CadastrosViewModel(private val repo: GestaoRepository) : ViewModel() {
         mutable.update { it.copy(form = validado, erro = null) }
         if (validado.erroNome != null || valor == null) return
         mutable.update { it.copy(gravando = true) }
+        val novoAtivo = if (reativar) true else form.ativo && !inativar
         viewModelScope.launch {
             try {
-                if (form.barbeiro) repo.salvarBarbeiro(Barbeiro(form.id, form.nome.trim(), form.ativo && !inativar, form.proprietario, valor.toInt()))
-                else repo.salvarServico(Servico(form.id, form.nome.trim(), form.ativo && !inativar, valor))
-                mutable.update { it.copy(form = null, gravando = false, mensagem = if (inativar) "Cadastro inativado." else "Cadastro salvo.") }
+                if (form.barbeiro) repo.salvarBarbeiro(Barbeiro(form.id, form.nome.trim(), novoAtivo, form.proprietario, valor.toInt()))
+                else repo.salvarServico(Servico(form.id, form.nome.trim(), novoAtivo, valor))
+                formInicial = null
+                mutable.update {
+                    it.copy(
+                        form = null,
+                        gravando = false,
+                        mensagem = when {
+                            inativar -> "Cadastro inativado."
+                            reativar -> "Cadastro reativado."
+                            else -> "Cadastro salvo."
+                        }
+                    )
+                }
             } catch (e: CancellationException) { throw e } catch (e: Exception) {
                 mutable.update { it.copy(gravando = false, erro = "Não foi possível salvar. Confira os dados e tente novamente.") }
             }

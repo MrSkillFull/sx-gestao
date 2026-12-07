@@ -31,10 +31,20 @@ fun resumir(registros: List<AtendimentoCompleto>): ResumoPeriodo {
         faturamentoPorBarbeiro = porBarbeiro.mapValues { (_, atendimentos) -> RegrasFinanceiras.soma(atendimentos.map { a -> RegrasFinanceiras.liquido(a.itens.map { it.precoAplicadoCentavos to it.descontoCentavos }) }) },
     )
 }
-data class PainelState(val hoje: LocalDate = LocalDate.now(), val semana: LocalDate = LocalDate.ofEpochDay(CalendarioFinanceiro.semana(LocalDate.now())),
-    val dia: ResumoPeriodo = ResumoPeriodo(), val resumo: ResumoPeriodo = ResumoPeriodo(), val barbeiros: List<Barbeiro> = emptyList(),
-    val confirmacoes: List<PagamentoSemanal> = emptyList(), val carregando: Boolean = true, val gravando: Boolean = false,
-    val erro: String? = null, val mensagem: String? = null)
+data class PainelState(
+    val hoje: LocalDate = LocalDate.now(),
+    val semana: LocalDate = LocalDate.ofEpochDay(CalendarioFinanceiro.semana(LocalDate.now())),
+    val dia: ResumoPeriodo = ResumoPeriodo(),
+    val resumo: ResumoPeriodo = ResumoPeriodo(),
+    val barbeiros: List<Barbeiro> = emptyList(),
+    val servicos: List<Servico> = emptyList(),
+    val registrosSemana: List<AtendimentoCompleto> = emptyList(),
+    val confirmacoes: List<PagamentoSemanal> = emptyList(),
+    val carregando: Boolean = true,
+    val gravando: Boolean = false,
+    val erro: String? = null,
+    val mensagem: String? = null,
+)
 class PainelViewModel(private val repo: GestaoRepository) : ViewModel() {
     private val periodo = MutableStateFlow(LocalDate.now() to LocalDate.ofEpochDay(CalendarioFinanceiro.semana(LocalDate.now())))
     private val mutable = MutableStateFlow(PainelState())
@@ -52,10 +62,21 @@ class PainelViewModel(private val repo: GestaoRepository) : ViewModel() {
     }
     fun carregar() { viewModelScope.launch {
         try {
-            combine(repo.historico(LocalDate.MIN, LocalDate.MAX), repo.barbeiros(), repo.confirmacoes(), periodo) { registros, barbeiros, confirmacoes, periodo ->
+            combine(repo.historico(LocalDate.MIN, LocalDate.MAX), repo.barbeiros(), repo.servicos(), repo.confirmacoes(), periodo) { registros, barbeiros, servicos, confirmacoes, periodo ->
                 val (hoje, semana) = periodo
-                PainelState(hoje, semana, resumir(registros.filter { it.atendimento.diaLocal == hoje.toEpochDay() }),
-                    resumir(registros.filter { it.atendimento.semanaInicioLocal == semana.toEpochDay() }), barbeiros, confirmacoes, false)
+                val semanaEpoch = semana.toEpochDay()
+                val daSemana = registros.filter { it.atendimento.semanaInicioLocal == semanaEpoch }
+                PainelState(
+                    hoje = hoje,
+                    semana = semana,
+                    dia = resumir(registros.filter { it.atendimento.diaLocal == hoje.toEpochDay() }),
+                    resumo = resumir(daSemana),
+                    barbeiros = barbeiros,
+                    servicos = servicos,
+                    registrosSemana = daSemana.filterNot { it.atendimento.cancelado }.asReversed(),
+                    confirmacoes = confirmacoes,
+                    carregando = false,
+                )
             }.collect { resultado -> mutable.update { resultado.copy(gravando = it.gravando, erro = it.erro, mensagem = it.mensagem) } }
         } catch (e: CancellationException) { throw e } catch (e: Exception) { mutable.update { it.copy(carregando = false, erro = "Não foi possível apurar o período. Tente novamente.") } }
     } }

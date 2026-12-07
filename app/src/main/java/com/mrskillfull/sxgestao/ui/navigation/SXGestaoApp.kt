@@ -182,7 +182,12 @@ private fun Navegacao(
                 AtendimentoFormScreen(voltar = { navController.popBackStack() }, vm = vm, comissao = abrirComissao)
             }
             composable("comissao/{barbeiro}/{semana}") { entry ->
-                ComissaoScreen(requireNotNull(entry.arguments?.getString("barbeiro")), requireNotNull(entry.arguments?.getString("semana")).toLong(), voltar = { navController.popBackStack() })
+                ComissaoScreen(
+                    barbeiroId = requireNotNull(entry.arguments?.getString("barbeiro")),
+                    semana = requireNotNull(entry.arguments?.getString("semana")).toLong(),
+                    voltar = { navController.popBackStack() },
+                    detalhe = { navController.navigate("atendimento/$it") },
+                )
             }
             composable(Destination.Cadastros.route) { CadastrosScreen() }
             composable(Destination.Configuracoes.route) {
